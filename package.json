@@ -1,5 +1,5 @@
 {
-  "name": "react-native-liquid-tab-bar",
+  "name": "@limomx/react-native-liquid-tab-bar",
   "version": "0.1.0",
   "description": "Controlled React Native tab bar with a spring-driven lens and native iOS refraction.",
   "license": "MIT",

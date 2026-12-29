@@ -1,7 +1,7 @@
 import React from 'react';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { TabActions } from '@react-navigation/native';
-import { LiquidTabBar } from 'react-native-liquid-tab-bar';
+import { LiquidTabBar } from '@limomx/react-native-liquid-tab-bar';
 
 export function NavigationBar({
   state,

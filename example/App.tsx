@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View, useColorScheme } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { LiquidTabBar } from 'react-native-liquid-tab-bar';
+import { LiquidTabBar } from '@limomx/react-native-liquid-tab-bar';
 
 const items = [
   {

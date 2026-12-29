@@ -11,7 +11,7 @@ React Native 受控底栏组件。轻点当前标签可重复触发回弹。横�
 在现有 React Native 工程根目录执行以下命令。
 
 ```sh
-npm install react-native-liquid-tab-bar react-native-linear-gradient@2.8.3
+npm install @limomx/react-native-liquid-tab-bar react-native-linear-gradient@2.8.3
 cd ios
 bundle exec pod install
 ```
@@ -28,7 +28,7 @@ cd ..
 npx @react-native-community/cli init LiquidDemo --version 0.86.3 --skip-install
 cp react-native-liquid-tab-bar/example/App.tsx LiquidDemo/App.tsx
 cd LiquidDemo
-npm install react-native-linear-gradient@2.8.3 ../react-native-liquid-tab-bar/react-native-liquid-tab-bar-0.1.0.tgz
+npm install react-native-linear-gradient@2.8.3 ../react-native-liquid-tab-bar/limomx-react-native-liquid-tab-bar-0.1.0.tgz
 cd ios
 bundle install
 bundle exec pod install
@@ -63,7 +63,7 @@ cd ..
 
 ```tsx
 import React, {useState} from 'react';
-import {LiquidTabBar} from 'react-native-liquid-tab-bar';
+import {LiquidTabBar} from '@limomx/react-native-liquid-tab-bar';
 
 const items = [
   {key: 'today', label: 'Today'},

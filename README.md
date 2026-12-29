@@ -9,7 +9,7 @@ A controlled tab bar for React Native. Tapping the current tab repeats its sprin
 ## Installation
 
 ```sh
-npm install react-native-liquid-tab-bar react-native-linear-gradient@2.8.3
+npm install @limomx/react-native-liquid-tab-bar react-native-linear-gradient@2.8.3
 cd ios
 bundle exec pod install
 ```
@@ -26,7 +26,7 @@ cd ..
 npx @react-native-community/cli init LiquidDemo --version 0.86.3 --skip-install
 cp react-native-liquid-tab-bar/example/App.tsx LiquidDemo/App.tsx
 cd LiquidDemo
-npm install react-native-linear-gradient@2.8.3 ../react-native-liquid-tab-bar/react-native-liquid-tab-bar-0.1.0.tgz
+npm install react-native-linear-gradient@2.8.3 ../react-native-liquid-tab-bar/limomx-react-native-liquid-tab-bar-0.1.0.tgz
 cd ios
 bundle install
 bundle exec pod install
@@ -61,7 +61,7 @@ Run `npm run ios` in LiquidDemo. The counter increments on every accepted select
 
 ```tsx
 import React, {useState} from 'react';
-import {LiquidTabBar} from 'react-native-liquid-tab-bar';
+import {LiquidTabBar} from '@limomx/react-native-liquid-tab-bar';
 
 const items = [
   {key: 'today', label: 'Today'},

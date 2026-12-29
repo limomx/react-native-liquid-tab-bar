@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.license = { :type => 'MIT', :file => 'LICENSE' }
   s.author = package['author']
   s.homepage = "https://www.npmjs.com/package/#{package['name']}"
-  s.source = { :http => "https://registry.npmjs.org/#{package['name']}/-/#{package['name']}-#{s.version}.tgz" }
+  s.source = { :http => "https://registry.npmjs.org/#{package['name']}/-/#{File.basename(package['name'])}-#{s.version}.tgz" }
   s.platform = :ios, '15.1'
   s.source_files = 'ios/*.{mm,h}'
   s.private_header_files = 'ios/*.h'
