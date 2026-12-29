@@ -16,7 +16,8 @@
     "RNLiquidTabBar.podspec",
     "example/App.tsx",
     "example/NavigationBar.tsx",
-    "example/AppDelegate.swift"
+    "example/AppDelegate.swift",
+    "README.zh-CN.md"
   ],
   "peerDependencies": {
     "react": ">=19",

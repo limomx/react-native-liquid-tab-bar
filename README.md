@@ -1,5 +1,7 @@
 # react-native-liquid-tab-bar
 
+English · [简体中文](README.zh-CN.md)
+
 A controlled tab bar for React Native. Tapping the current tab repeats its spring animation. Dragging previews the selection and changes the active tab on release. On iOS, the lens refracts icons and labels along its edge. Tapping either end briefly moves the lens past the bar before it settles.
 
 [iPhone demo](https://github.com/limomx/react-native-liquid-tab-bar/blob/main/docs/iphone-demo.mp4)
@@ -12,7 +14,7 @@ cd ios
 bundle exec pod install
 ```
 
-Rebuild the iOS target after installing the native dependencies. Use the iOS 26 SDK or later to compile the glass APIs. On earlier versions of iOS, the bar uses a blur material. Android uses a tinted indicator. Device testing covered iOS only.
+Rebuild the iOS target after installing the native dependencies. Use the iOS 26 SDK or later to compile the glass APIs. On earlier versions of iOS, the bar uses a blur material. Android uses a tinted indicator.
 
 ## Example app
 
