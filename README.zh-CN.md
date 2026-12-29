@@ -2,6 +2,12 @@
 
 [English](README.md) · 简体中文
 
+[![CI](https://github.com/limomx/react-native-liquid-tab-bar/actions/workflows/ci.yml/badge.svg)](https://github.com/limomx/react-native-liquid-tab-bar/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@limomx/react-native-liquid-tab-bar)](https://www.npmjs.com/package/@limomx/react-native-liquid-tab-bar)
+[![npm downloads](https://img.shields.io/npm/dm/@limomx/react-native-liquid-tab-bar)](https://www.npmjs.com/package/@limomx/react-native-liquid-tab-bar)
+[![react-native](https://img.shields.io/badge/react--native-%3E%3D0.86-brightgreen)](https://reactnative.dev)
+[![License](https://img.shields.io/github/license/limomx/react-native-liquid-tab-bar)](https://github.com/limomx/react-native-liquid-tab-bar/blob/main/LICENSE)
+
 React Native 受控底栏组件。轻点当前标签可重复触发回弹。横向拖动时，指示器跟随手指移动，松手后再切换页面。iOS 上，透镜边缘会折射经过的图标和文字。轻点首尾标签时，透镜会短暂越过底栏边界再回到选中位置。
 
 [iPhone 真机演示](https://github.com/limomx/react-native-liquid-tab-bar/blob/main/docs/iphone-demo.mp4)

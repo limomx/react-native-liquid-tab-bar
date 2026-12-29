@@ -2,6 +2,12 @@
 
 English · [简体中文](README.zh-CN.md)
 
+[![CI](https://github.com/limomx/react-native-liquid-tab-bar/actions/workflows/ci.yml/badge.svg)](https://github.com/limomx/react-native-liquid-tab-bar/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@limomx/react-native-liquid-tab-bar)](https://www.npmjs.com/package/@limomx/react-native-liquid-tab-bar)
+[![npm downloads](https://img.shields.io/npm/dm/@limomx/react-native-liquid-tab-bar)](https://www.npmjs.com/package/@limomx/react-native-liquid-tab-bar)
+[![react-native](https://img.shields.io/badge/react--native-%3E%3D0.86-brightgreen)](https://reactnative.dev)
+[![License](https://img.shields.io/github/license/limomx/react-native-liquid-tab-bar)](https://github.com/limomx/react-native-liquid-tab-bar/blob/main/LICENSE)
+
 A controlled tab bar for React Native. Tapping the current tab repeats its spring animation. Dragging previews the selection and changes the active tab on release. On iOS, the lens refracts icons and labels along its edge. Tapping either end briefly moves the lens past the bar before it settles.
 
 [iPhone demo](https://github.com/limomx/react-native-liquid-tab-bar/blob/main/docs/iphone-demo.mp4)
