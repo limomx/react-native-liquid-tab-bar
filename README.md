@@ -10,7 +10,17 @@ English · [简体中文](README.zh-CN.md)
 
 A controlled tab bar for React Native. Tapping the current tab repeats its spring animation. Dragging previews the selection and changes the active tab on release. In light mode, a reflection moves across the clear lens and its ice-blue rim. On iOS and Android 13 or later, the lens refracts icons and labels along its edge. Tapping either end briefly moves the lens past the bar before it settles.
 
-[Android light mode demo · API 37 emulator](https://github.com/limomx/react-native-liquid-tab-bar/blob/v0.2.0/docs/android-demo.mp4)
+## Preview
+
+https://github.com/user-attachments/assets/b6a8e9be-cef6-4435-985a-dd0a268a1c52
+
+Android light mode · API 37 emulator · [View MP4](https://github.com/limomx/react-native-liquid-tab-bar/blob/v0.2.0/docs/android-demo.mp4)
+
+| Tab bar | Interaction |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/limomx/react-native-liquid-tab-bar/3e0cc824ee855d3149772fd749694631f23a9982/docs/android-rest.png" width="540" alt="Today selected at rest"> | **Selection**<br>The lens rests over Today. |
+| <img src="https://raw.githubusercontent.com/limomx/react-native-liquid-tab-bar/3e0cc824ee855d3149772fd749694631f23a9982/docs/android-drag.png" width="540" alt="Lens crossing the Library icon and label"> | **Drag**<br>The rim bends the Library icon and label as the lens moves across them. |
+| <img src="https://raw.githubusercontent.com/limomx/react-native-liquid-tab-bar/3e0cc824ee855d3149772fd749694631f23a9982/docs/android-edge.png" width="540" alt="Lens extending above and below the bar at Profile"> | **End tap**<br>The lens expands past the top and bottom edges at Profile. |
 
 ## Installation
 

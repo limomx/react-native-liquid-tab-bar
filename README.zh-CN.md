@@ -10,7 +10,17 @@
 
 React Native 受控底栏组件。轻点当前标签可重复触发回弹。横向拖动时，指示器跟随手指移动，松手后再切换页面。浅色模式下，选中项有透明中心、冰蓝边缘和随滑动移动的反光。iOS 和 Android 13 及以上支持透镜边缘折射。轻点首尾标签时，透镜会短暂越过底栏边界再回到选中位置。
 
-[Android 浅色演示 · API 37 模拟器](https://github.com/limomx/react-native-liquid-tab-bar/blob/v0.2.0/docs/android-demo.mp4)
+## 效果预览
+
+https://github.com/user-attachments/assets/b6a8e9be-cef6-4435-985a-dd0a268a1c52
+
+Android 浅色模式 · API 37 模拟器 · [查看 MP4](https://github.com/limomx/react-native-liquid-tab-bar/blob/v0.2.0/docs/android-demo.mp4)
+
+| 底栏预览 | 交互说明 |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/limomx/react-native-liquid-tab-bar/3e0cc824ee855d3149772fd749694631f23a9982/docs/android-rest.png" width="540" alt="选中 Today 时的透镜"> | **静止**<br>透镜停在 Today 上，图标和文字呈蓝色。 |
+| <img src="https://raw.githubusercontent.com/limomx/react-native-liquid-tab-bar/3e0cc824ee855d3149772fd749694631f23a9982/docs/android-drag.png" width="540" alt="透镜边缘经过 Library 图标和文字"> | **拖动**<br>拖向 Library 时，透镜边缘的图标和文字发生折射。 |
+| <img src="https://raw.githubusercontent.com/limomx/react-native-liquid-tab-bar/3e0cc824ee855d3149772fd749694631f23a9982/docs/android-edge.png" width="540" alt="透镜在 Profile 处向上下两侧伸展"> | **轻点末项**<br>点按 Profile 时，透镜向上下两侧伸出底栏。 |
 
 ## 安装
 
