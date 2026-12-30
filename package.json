@@ -1,7 +1,7 @@
 {
   "name": "@limomx/react-native-liquid-tab-bar",
-  "version": "0.1.0",
-  "description": "Controlled React Native tab bar with a spring-driven lens and native iOS refraction.",
+  "version": "0.2.0",
+  "description": "Controlled React Native tab bar with a spring-driven lens and native refraction on iOS and Android.",
   "license": "MIT",
   "author": "limomx",
   "main": "src/index.ts",
@@ -17,7 +17,9 @@
     "example/App.tsx",
     "example/NavigationBar.tsx",
     "example/AppDelegate.swift",
-    "README.zh-CN.md"
+    "README.zh-CN.md",
+    "android/build.gradle",
+    "android/src/main"
   ],
   "peerDependencies": {
     "react": ">=19",

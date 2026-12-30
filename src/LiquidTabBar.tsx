@@ -26,6 +26,13 @@ interface GlassProps extends ViewProps {
 }
 
 const ios = Platform.OS === 'ios';
+const AndroidLens =
+  Platform.OS === 'android' && Number(Platform.Version) >= 33
+    ? requireNativeComponent<ViewProps & { tabAccent: string; tabNeutral: string }>(
+        'RNLiquidTabLens',
+      )
+    : null;
+
 let NativeGlass: React.ComponentType<GlassProps> | undefined;
 function Glass(props: GlassProps) {
   NativeGlass ??= requireNativeComponent<GlassProps>('RNLiquidGlassView');
@@ -79,7 +86,7 @@ export default function LiquidTabBar({
     return () => wave.stopAnimation();
   }, [reduced, wave]);
   const pulseBar = useCallback(() => {
-    if (!ios || reduced) return;
+    if (reduced) return;
     wave.stopAnimation();
     Animated.sequence([
       Animated.timing(wave, {
@@ -111,8 +118,7 @@ export default function LiquidTabBar({
       <Animated.View
         style={[
           styles.surface,
-          ios &&
-            !reduced && {
+          !reduced && {
               transform: [
                 {
                   translateY: wave.interpolate({
@@ -197,7 +203,14 @@ export default function LiquidTabBar({
           reducedMotion={reduced}
           opaque={solid}
           renderLens={(motion) =>
-            ios && (
+            AndroidLens && motion ? (
+              <AndroidLens
+                tabAccent={accent}
+                tabNeutral={neutral}
+                pointerEvents="none"
+                style={StyleSheet.absoluteFill}
+              />
+            ) : ios && (
               <Glass
                 dark={dark}
                 clear

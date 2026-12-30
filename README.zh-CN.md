@@ -8,9 +8,9 @@
 [![react-native](https://img.shields.io/badge/react--native-%3E%3D0.86-brightgreen)](https://reactnative.dev)
 [![License](https://img.shields.io/github/license/limomx/react-native-liquid-tab-bar)](https://github.com/limomx/react-native-liquid-tab-bar/blob/main/LICENSE)
 
-React Native 受控底栏组件。轻点当前标签可重复触发回弹。横向拖动时，指示器跟随手指移动，松手后再切换页面。iOS 上，透镜边缘会折射经过的图标和文字。轻点首尾标签时，透镜会短暂越过底栏边界再回到选中位置。
+React Native 受控底栏组件。轻点当前标签可重复触发回弹。横向拖动时，指示器跟随手指移动，松手后再切换页面。浅色模式下，选中项有透明中心、冰蓝边缘和随滑动移动的反光。iOS 和 Android 13 及以上支持透镜边缘折射。轻点首尾标签时，透镜会短暂越过底栏边界再回到选中位置。
 
-[iPhone 真机演示](https://github.com/limomx/react-native-liquid-tab-bar/blob/main/docs/iphone-demo.mp4)
+[Android 浅色演示 · API 37 模拟器](https://github.com/limomx/react-native-liquid-tab-bar/blob/v0.2.0/docs/android-demo.mp4)
 
 ## 安装
 
@@ -22,7 +22,7 @@ cd ios
 bundle exec pod install
 ```
 
-安装后重新编译 iOS 工程。原生模块通过 CocoaPods 自动链接。编译需要 iOS 26 或更高版本的 SDK。iOS 26 及以上使用系统玻璃材质，较早版本使用模糊材质。Android 使用着色指示器。
+安装后重新编译 iOS 工程。原生模块通过 CocoaPods 自动链接。编译需要 iOS 26 或更高版本的 SDK。iOS 26 及以上使用系统玻璃材质，较早版本使用模糊材质。Android 重新构建后自动链接。Android 13 及以上使用硬件加速绘制局部分色和折射。较早版本保留渐变、拖动和回弹。
 
 ## 运行独立示例
 
@@ -34,7 +34,8 @@ cd ..
 npx @react-native-community/cli init LiquidDemo --version 0.86.3 --skip-install
 cp react-native-liquid-tab-bar/example/App.tsx LiquidDemo/App.tsx
 cd LiquidDemo
-npm install react-native-linear-gradient@2.8.3 ../react-native-liquid-tab-bar/limomx-react-native-liquid-tab-bar-0.1.0.tgz
+npm install react-native-linear-gradient@2.8.3 ../react-native-liquid-tab-bar/limomx-react-native-liquid-tab-bar-0.2.0.tgz
+# iOS
 cd ios
 bundle install
 bundle exec pod install
@@ -63,7 +64,7 @@ cd ..
 </dict>
 ```
 
-回到 LiquidDemo 根目录运行 `npm run ios`。每次选中标签时，页面上的计数器都会加一，包括重复轻点当前标签。
+在 LiquidDemo 根目录运行 `npm run android` 或 `npm run ios`。每次选中标签时，页面上的计数器都会加一，包括重复轻点当前标签。
 
 ## 控制选中项
 
@@ -98,7 +99,7 @@ export default function Tabs() {
 | `selectedIndex` | 当前选中项的索引，从 0 开始。 |
 | `onSelect(index)` | 在回调中更新选中项。返回 `false` 时指示器回到原位。重复轻点当前项也会触发回调。拖动经过中间项时只预览，松手落在其他可用项上才提交切换。 |
 | `onLongPress(index)` | 长按可用标签时触发。 |
-| `accent`、`neutral` | 分别指定选中和普通状态的颜色。图标使用这两种单色时，iOS 可以对移动透镜覆盖的部分单独着色。 |
+| `accent`、`neutral` | 分别指定选中和普通状态的颜色。图标使用这两种单色时，支持折射的设备可以对移动透镜覆盖的部分单独着色。 |
 | `dark`、`rtl` | 默认跟随系统外观和书写方向。 |
 | `reducedMotion`、`opaque` | 默认跟随系统辅助功能设置。减弱动态效果时关闭弹簧动画和折射，降低透明度时使用不透明底色。 |
 

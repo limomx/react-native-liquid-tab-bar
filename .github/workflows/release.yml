@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      package: ${{ steps.pack.outputs.filename }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Match the version tag and run refraction tests
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+          clang++ -std=c++20 tests/refraction.cpp -o "$RUNNER_TEMP/lens-test"
+          "$RUNNER_TEMP/lens-test"
+      - name: Pack and verify both native renderers
+        id: pack
+        run: |
+          filename=$(npm pack --silent --ignore-scripts)
+          tar -tzf "$filename" > "$RUNNER_TEMP/files"
+          grep -Fxq package/ios/RNLiquidGlassViewManager.mm "$RUNNER_TEMP/files"
+          grep -Fxq package/android/src/main/java/com/limomx/liquidtabbar/RNLiquidTabLensManager.kt "$RUNNER_TEMP/files"
+          echo "filename=$filename" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: ${{ steps.pack.outputs.filename }}
+          if-no-files-found: error
+
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+      - name: Create GitHub release with the verified tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_FILE: ${{ needs.verify.outputs.package }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$PACKAGE_FILE" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

@@ -45,7 +45,7 @@ export interface LiquidTabTrackProps {
 }
 
 const ITEM_GAP = 4;
-const IOS_LIFT = 1.18;
+const LIFT = 1.18;
 const TAP_LIFT_MS = 116;
 
 export function getTabItemWidth(
@@ -69,6 +69,51 @@ export function getTabIndicatorOffset(
   return rtl ? -offset : offset;
 }
 
+// A fixed light source sweeps across the lens as the tabs slide underneath.
+function DaylightLens({
+  reflection,
+  lifted,
+}: {
+  reflection: Animated.AnimatedInterpolation<number>;
+  lifted: boolean;
+}) {
+  return (
+    <View pointerEvents="none" testID="tab-lens-tint" style={styles.lensEdge}>
+      <LinearGradient
+        style={StyleSheet.absoluteFill}
+        colors={[
+          'rgba(255,255,255,0.96)',
+          'rgba(162,220,255,0.32)',
+          'rgba(170,227,255,0.09)',
+          'rgba(177,226,255,0.05)',
+          'rgba(90,188,252,0.24)',
+          'rgba(232,251,255,0.88)',
+        ]}
+        locations={[0, 0.09, 0.38, 0.68, 0.92, 1]}
+      />
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFill,
+          { transform: [{ translateX: reflection }] },
+        ]}>
+        <LinearGradient
+          style={StyleSheet.absoluteFill}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0.65 }}
+          colors={[
+            'rgba(255,255,255,0)',
+            'rgba(255,255,255,0.54)',
+            'rgba(255,255,255,0)',
+          ]}
+          locations={[0.15, 0.45, 0.72]}
+        />
+      </Animated.View>
+      <View style={[styles.daylightRim, lifted && styles.liftedRim]} />
+      <View style={styles.capLight} />
+    </View>
+  );
+}
+
 export default function LiquidTabTrack({
   items,
   selectedIndex,
@@ -89,7 +134,6 @@ export default function LiquidTabTrack({
     const item = items[index];
     return item && !item.disabled ? onSelect(index) : false;
   };
-  const ios = Platform.OS === 'ios';
 
   // Two spring positions drive translation and stretch independently.
   const hasFluidPhysics =
@@ -134,7 +178,7 @@ export default function LiquidTabTrack({
 
   const pulseEdge = useCallback(
     (index: number) => {
-      if (!ios || reducedMotion || !hasFluidPhysics || count < 2) return;
+      if (reducedMotion || !hasFluidPhysics || count < 2) return;
       edgeOffset.stopAnimation();
       const side = index === 0 ? -1 : index === count - 1 ? 1 : 0;
       edgeArrival.current = 0;
@@ -160,7 +204,7 @@ export default function LiquidTabTrack({
         }),
       ]).start();
     },
-    [count, edgeOffset, hasFluidPhysics, ios, itemWidth, reducedMotion, rtl],
+    [count, edgeOffset, hasFluidPhysics, itemWidth, reducedMotion, rtl],
   );
 
   useEffect(() => {
@@ -170,7 +214,7 @@ export default function LiquidTabTrack({
   }, [edgeOffset, itemWidth, reducedMotion, rtl]);
 
   const animatePourTo = useCallback(
-    (targetIndex: number, distanceHint?: number, lifting = false) => {
+    (targetIndex: number, lifting = false) => {
       const velocity = releaseSpeed.current;
       releaseSpeed.current = 0;
       recoil.stopAnimation();
@@ -189,12 +233,11 @@ export default function LiquidTabTrack({
       }
 
       if (hasFluidPhysics && lagProgress && swell) {
-        const dist = Math.max(1, distanceHint ?? 1);
         // A short touch can release in the same frame as press-in. Finish
         // lifting on the native driver while navigation commits immediately.
         const remainingLift = Math.max(0, liftUntil.current - Date.now());
         liftUntil.current = 0;
-        if (ios && !lifting) {
+        if (!lifting) {
           // Give the width its own release phase so the squeeze stays visible
           // even when the finger has already centred the lens on a tab.
           const squeeze = 0.87 - Math.min(0.05, Math.abs(velocity) * 0.035);
@@ -216,33 +259,33 @@ export default function LiquidTabTrack({
         }
         Animated.spring(progress, {
           toValue: targetIndex,
-          stiffness: ios ? 495 : dist > 1 ? 215 : 245,
-          damping: ios ? 31 : dist > 1 ? 21.5 : 22.5,
+          stiffness: 495,
+          damping: 31,
           mass: 0.82,
           useNativeDriver: true,
         }).start();
 
         Animated.spring(lagProgress, {
           toValue: targetIndex,
-          stiffness: ios ? 250 : dist > 1 ? 112 : 128,
-          damping: ios ? 26 : dist > 1 ? 18 : 19.5,
-          mass: ios ? 0.82 : 1.08,
+          stiffness: 250,
+          damping: 26,
+          mass: 0.82,
           useNativeDriver: true,
         }).start();
 
         const lift = (duration: number) =>
           Animated.timing(swell, {
-            toValue: IOS_LIFT,
+            toValue: LIFT,
             duration,
             useNativeDriver: true,
           });
-        if (ios && lifting) {
+        if (lifting) {
           liftUntil.current = Date.now() + TAP_LIFT_MS;
           lift(TAP_LIFT_MS).start();
         } else {
           const settle = Animated.spring(swell, {
             toValue: 1,
-            stiffness: ios ? 385 : 240,
+            stiffness: 385,
             damping: 17,
             mass: 0.85,
             useNativeDriver: true,
@@ -255,11 +298,11 @@ export default function LiquidTabTrack({
         }
 
         if (iconPop) {
-          iconPop.setValue(ios ? 0.97 : 0.9);
+          iconPop.setValue(0.97);
           Animated.spring(iconPop, {
             toValue: 1,
-            stiffness: ios ? 420 : 300,
-            damping: ios ? 29 : 16,
+            stiffness: 420,
+            damping: 29,
             mass: 0.76,
             useNativeDriver: true,
           }).start();
@@ -274,7 +317,6 @@ export default function LiquidTabTrack({
     },
     [
       hasFluidPhysics,
-      ios,
       recoil,
       iconPop,
       lagProgress,
@@ -305,7 +347,7 @@ export default function LiquidTabTrack({
       return;
     }
 
-    animatePourTo(selectedIndex, distance);
+    animatePourTo(selectedIndex);
 
     return () => {
       progress.stopAnimation();
@@ -345,7 +387,6 @@ export default function LiquidTabTrack({
 
   const panResponder = useMemo(() => {
     if (
-      (reducedMotion && !ios) ||
       !hasFluidPhysics ||
       !lagProgress ||
       !swell ||
@@ -375,9 +416,9 @@ export default function LiquidTabTrack({
         setScrubbing(true);
         if (reducedMotion) return;
         Animated.spring(swell, {
-          toValue: ios ? IOS_LIFT : 1.055,
-          stiffness: ios ? 420 : 280,
-          damping: ios ? 31 : 18,
+          toValue: LIFT,
+          stiffness: 420,
+          damping: 31,
           mass: 0.75,
           useNativeDriver: true,
         }).start();
@@ -395,23 +436,12 @@ export default function LiquidTabTrack({
         setPreview(Math.round(clamped));
         if (reducedMotion) return;
         progress.setValue(clamped);
-        if (ios) {
-          // Limit the trailing edge to a small fraction of one tab, even if
-          // the finger crosses the whole bar before a spring has settled.
-          const speed = (gesture.vx || 0) * (s.rtl ? -1 : 1);
-          const tail = Math.max(-0.14, Math.min(0.14, speed * 0.13));
-          lagProgress.setValue(
-            Math.max(0, Math.min(s.count - 1, clamped - tail)),
-          );
-          return;
-        }
-        Animated.spring(lagProgress, {
-          toValue: clamped,
-          stiffness: 150,
-          damping: 19,
-          mass: 0.95,
-          useNativeDriver: true,
-        }).start();
+        // Limit the trailing edge even when a drag spans the entire bar.
+        const speed = (gesture.vx || 0) * (s.rtl ? -1 : 1);
+        const tail = Math.max(-0.14, Math.min(0.14, speed * 0.13));
+        lagProgress.setValue(
+          Math.max(0, Math.min(s.count - 1, clamped - tail)),
+        );
       },
       onPanResponderRelease: (_, gesture) => {
         const s = panStateRef.current;
@@ -424,7 +454,7 @@ export default function LiquidTabTrack({
         setPreview(null);
         releaseSpeed.current = gesture.vx || 0;
         if (target === s.selectedIndex || !s.selectTabByIndex(target)) {
-          s.animatePourTo(s.selectedIndex, 1);
+          s.animatePourTo(s.selectedIndex);
         }
       },
       onPanResponderTerminate: () => {
@@ -432,13 +462,12 @@ export default function LiquidTabTrack({
         scrubbingRef.current = false;
         setScrubbing(false);
         setPreview(null);
-        s.animatePourTo(s.selectedIndex, 1);
+        s.animatePourTo(s.selectedIndex);
       },
     });
   }, [
     edgeOffset,
     hasFluidPhysics,
-    ios,
     lagProgress,
     progress,
     recoil,
@@ -448,46 +477,36 @@ export default function LiquidTabTrack({
 
   const indicatorTransforms: Array<Record<string, unknown>> = [];
   if (hasFluidPhysics && lagProgress && swell) {
-    const centerProgress = Animated.multiply(
-      Animated.add(progress, lagProgress),
-      0.5,
-    );
     const flowDelta = Animated.subtract(progress, lagProgress);
-    const position = (ios ? progress : centerProgress).interpolate({
+    const position = progress.interpolate({
       inputRange: [0, Math.max(count - 1, 1)],
       outputRange,
-      extrapolate: ios ? 'clamp' : 'extend',
+      extrapolate: 'clamp',
     });
     indicatorTransforms.push(
       {
-        translateX: ios ? Animated.add(position, edgeOffset) : position,
+        translateX: Animated.add(position, edgeOffset),
       },
       {
         scaleX: Animated.multiply(
-          ios ? recoil : swell,
+          recoil,
           flowDelta.interpolate({
             inputRange: [-2, -1, -0.45, 0, 0.45, 1, 2],
-            outputRange: ios
-              ? [1.075, 1.06, 1.04, 1, 1.04, 1.06, 1.075]
-              : [1.46, 1.32, 1.18, 1, 1.18, 1.32, 1.46],
+            outputRange: [1.075, 1.06, 1.04, 1, 1.04, 1.06, 1.075],
             extrapolate: 'clamp',
           }),
         ),
       },
       {
         scaleY: Animated.multiply(
-          ios
-            ? swell.interpolate({
-                inputRange: [1, IOS_LIFT],
-                outputRange: [1, 1.42],
-                extrapolate: 'clamp',
-              })
-            : swell,
+          swell.interpolate({
+            inputRange: [1, LIFT],
+            outputRange: [1, 1.42],
+            extrapolate: 'clamp',
+          }),
           flowDelta.interpolate({
             inputRange: [-2, -1, -0.45, 0, 0.45, 1, 2],
-            outputRange: ios
-              ? [0.97, 0.98, 0.99, 1, 0.99, 0.98, 0.97]
-              : [0.88, 0.91, 0.95, 1, 0.95, 0.91, 0.88],
+            outputRange: [0.97, 0.98, 0.99, 1, 0.99, 0.98, 0.97],
             extrapolate: 'clamp',
           }),
         ),
@@ -502,46 +521,33 @@ export default function LiquidTabTrack({
     });
   }
 
-  const pillHeight = Math.max(trackHeight - (ios ? 0 : 8), 0);
   const activeEmphasized = preview !== null || scrubbing;
-  // The tint belongs above clear glass so a bright cover cannot wash it out.
-  const lensTint = dark
-    ? activeEmphasized
-      ? 'rgba(0,0,0,0.34)'
-      : 'rgba(0,0,0,0.655)'
-    : activeEmphasized
-    ? 'rgba(24,24,26,0.115)'
-    : 'rgba(24,24,26,0.177)';
-  const indicatorFill =
-    ios && opaque
-      ? dark
-        ? '#09090A'
-        : '#D1D1D4'
-      : ios
-      ? 'transparent'
-      : activeEmphasized
-      ? dark
-        ? 'rgba(56,189,248,0.36)'
-        : 'rgba(14,165,233,0.28)'
-      : dark
-      ? 'rgba(56,189,248,0.26)'
-      : 'rgba(14,165,233,0.20)';
-  const indicatorBorder =
-    ios && !opaque
-      ? activeEmphasized
-        ? dark
-          ? 'rgba(255,255,255,0.72)'
-          : 'rgba(27,66,99,0.36)'
-        : 'rgba(100,100,106,0.13)'
-      : dark
+  const daylight = !dark && !opaque;
+  const reflection = daylight && progress.interpolate({
+    inputRange: [0, Math.max(1, count - 1)],
+    outputRange: rtl ? [16, -16] : [-16, 16],
+    extrapolate: 'clamp',
+  });
+  const indicatorFill = opaque
+    ? dark
+      ? '#09090A'
+      : '#D9EDFF'
+    : 'transparent';
+  const indicatorBorder = opaque
+    ? dark
       ? 'rgba(125,211,252,0.52)'
-      : 'rgba(2,132,199,0.44)';
+      : 'rgba(2,132,199,0.44)'
+    : daylight
+    ? 'rgba(68,145,200,0.32)'
+    : activeEmphasized
+    ? 'rgba(255,255,255,0.72)'
+    : 'rgba(100,100,106,0.13)';
 
   return (
     <View
       testID="liquid-tab-track"
       collapsable={false}
-      style={ios ? styles.iosRow : styles.row}
+      style={styles.row}
       {...(panResponder ? panResponder.panHandlers : null)}
       onLayout={event => {
         const { width, height } = event.nativeEvent.layout;
@@ -553,20 +559,17 @@ export default function LiquidTabTrack({
         testID="liquid-tab-indicator"
         style={[
           styles.indicator,
-          styles.indicatorStart,
-          ios && styles.iosIndicator,
-          ios && activeEmphasized && styles.raised,
+          daylight ? styles.daylightShadow : activeEmphasized && styles.raised,
           itemWidth > 0 ? styles.indicatorVisible : styles.indicatorHidden,
           {
-            width: itemWidth + (ios ? 4 : 0),
-            height: pillHeight + (ios ? 2 : 0),
+            width: itemWidth + 4,
+            height: trackHeight + 2,
             backgroundColor: indicatorFill,
             borderColor: indicatorBorder,
             transform: indicatorTransforms as any,
           },
         ]}>
-        {ios &&
-          !opaque &&
+        {!opaque &&
           renderLens?.(
             reducedMotion
               ? undefined
@@ -574,14 +577,24 @@ export default function LiquidTabTrack({
               ? 'drag-' + visualIndex
               : 'tab-' + selectedIndex,
           )}
-        {ios && !opaque && (
+        {reflection && (
+          <DaylightLens reflection={reflection} lifted={activeEmphasized} />
+        )}
+        {dark && !opaque && (
           <View
             pointerEvents="none"
             testID="tab-lens-tint"
-            style={[styles.lensEdge, { backgroundColor: lensTint }]}
+            style={[
+              styles.lensEdge,
+              {
+                backgroundColor: activeEmphasized
+                  ? 'rgba(0,0,0,0.34)'
+                  : 'rgba(0,0,0,0.655)',
+              },
+            ]}
           />
         )}
-        {ios && activeEmphasized && !opaque && (
+        {dark && activeEmphasized && !opaque && (
           <View style={styles.lensEdge} pointerEvents="none">
             <LinearGradient
               pointerEvents="none"
@@ -602,7 +615,7 @@ export default function LiquidTabTrack({
           pointerEvents="none"
           style={[
             styles.indicatorGlint,
-            ios && activeEmphasized && styles.indicatorHidden,
+            (activeEmphasized || daylight) && styles.indicatorHidden,
             {
               backgroundColor: dark
                 ? 'rgba(255,255,255,0.36)'
@@ -641,10 +654,10 @@ export default function LiquidTabTrack({
               disabled={disabled}
               onPress={onPress}
               onLongPress={
-                !onLongPress
+                Platform.OS === 'ios' && !disabled
                   ? undefined
                   : () => {
-                      if (!disabled) onLongPress(index);
+                      if (!disabled) onLongPress?.(index);
                     }
               }
               onPressIn={() => {
@@ -654,15 +667,7 @@ export default function LiquidTabTrack({
                 pressedIndex.current = index;
                 setPreview(index);
                 if (reducedMotion || !hasFluidPhysics || !swell) return;
-                animatePourTo(index, Math.abs(index - selectedIndex), true);
-                if (ios) return;
-                Animated.spring(swell, {
-                  toValue: 1.04,
-                  stiffness: 370,
-                  damping: 25,
-                  mass: 0.72,
-                  useNativeDriver: true,
-                }).start();
+                animatePourTo(index, true);
               }}
               onPressOut={() => {
                 // Pressability can send pressOut before press or when the
@@ -682,13 +687,7 @@ export default function LiquidTabTrack({
                   current === item.key ? null : current,
                 )
               }
-              style={({ pressed }) => [
-                styles.item,
-                {
-                  opacity: disabled ? 0.48 : pressed && !ios ? 0.88 : 1,
-                  transform: [{ scale: selected && !ios ? 1.02 : 1 }],
-                },
-              ]}>
+              style={[styles.item, disabled && styles.disabled]}>
               {focusedKey === item.key && (
                 <View
                   pointerEvents="none"
@@ -706,21 +705,41 @@ export default function LiquidTabTrack({
 const styles = StyleSheet.create({
   indicatorVisible: { opacity: 1 },
   indicatorHidden: { opacity: 0 },
-  iosRow: {
+  row: {
     flexDirection: 'row',
     margin: 3,
     minHeight: 56,
   },
-  iosIndicator: {
-    top: -1,
-    start: -2,
-    borderRadius: 29,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
+  disabled: { opacity: 0.48 },
   lensEdge: {
     ...StyleSheet.absoluteFill,
     borderRadius: 29,
     overflow: 'hidden',
+  },
+  daylightShadow: {
+    overflow: 'visible',
+    boxShadow: '0 2px 5px rgba(25,98,161,0.18), 0 0.5px 1px rgba(38,112,175,0.15)',
+  },
+  daylightRim: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 29,
+    boxShadow:
+      'inset 0.9px 1.4px 1.2px rgba(255,255,255,0.98), inset -0.8px -1px 1.4px rgba(255,255,255,0.93), inset 0 -2px 3.5px rgba(47,144,226,0.26), inset 2px 0 5px rgba(50,144,209,0.12)',
+  },
+  // Negative spread tapers the reflections before they reach the flat edges.
+  capLight: {
+    position: 'absolute',
+    top: 3,
+    left: 3,
+    bottom: 3,
+    right: 3,
+    borderRadius: 26,
+    boxShadow:
+      'inset 4px 5px 0.6px -5.2px rgba(255,255,255,0.98), inset -3px -4px 0.8px -4.2px rgba(255,255,255,0.88)',
+  },
+  liftedRim: {
+    borderColor: 'rgba(255,255,255,0.85)',
+    borderWidth: 1,
   },
   raised: {
     shadowColor: '#0F283E',
@@ -728,11 +747,6 @@ const styles = StyleSheet.create({
     shadowRadius: 7,
     shadowOpacity: 0.18,
     overflow: 'visible',
-  },
-  row: {
-    flexDirection: 'row',
-    margin: 5,
-    minHeight: 56,
   },
   ink: {
     flex: 1,
@@ -750,9 +764,10 @@ const styles = StyleSheet.create({
   },
   indicator: {
     position: 'absolute',
-    top: 4,
-    borderRadius: 26,
-    borderWidth: 1,
+    top: -1,
+    start: -2,
+    borderRadius: 29,
+    borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
   indicatorGlint: {
@@ -762,7 +777,6 @@ const styles = StyleSheet.create({
     right: 16,
     height: StyleSheet.hairlineWidth,
   },
-  indicatorStart: { start: 0 },
   focusRing: {
     ...StyleSheet.absoluteFill,
     borderRadius: 26,
